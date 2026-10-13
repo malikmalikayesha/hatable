@@ -1,8 +1,8 @@
 import "server-only";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { PageSnapshot } from "./capture";
 import type { Fingerprints } from "./fingerprints";
 import type { ReportResult, RoastResult } from "./ai/schemas";
+import { bindings } from "./db";
 
 /*
  * D1 for rows, R2 for screenshots. Under `next dev` these are local emulations
@@ -38,11 +38,6 @@ export type Report = {
   error: string | null;
   result: ReportResult | null;
 };
-
-async function bindings() {
-  const { env } = await getCloudflareContext({ async: true });
-  return { db: env.DB, shots: env.SHOTS };
-}
 
 /* --------------------------------- roasts --------------------------------- */
 

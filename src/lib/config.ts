@@ -76,6 +76,48 @@ export const config = {
     },
   },
 
+  pro: {
+    get priceCents() {
+      return int("PRO_PRICE_CENTS", 1900);
+    },
+    get walkthroughsPerMonth() {
+      return int("PRO_WALKTHROUGHS_PER_MONTH", 10);
+    },
+    /** Fair-use ceiling on Pro roasts, so one account can't drain the budget. */
+    get roastsPerDay() {
+      return int("PRO_ROASTS_PER_DAY", 100);
+    },
+    /** Lets the upgrade button grant Pro without Stripe. Off in production unless forced. */
+    get allowFreeUpgrade() {
+      return env("ALLOW_FREE_PRO") === "1" || (!isProd && !env("STRIPE_SECRET_KEY"));
+    },
+  },
+
+  email: {
+    get resendKey() {
+      return env("RESEND_API_KEY");
+    },
+    get from() {
+      return env("EMAIL_FROM") || "Hatable <roast@hatable.app>";
+    },
+  },
+
+  agent: {
+    get model() {
+      return env("AGENT_MODEL") || "claude-sonnet-5-5";
+    },
+    get effort() {
+      return effort("AGENT_EFFORT", "medium");
+    },
+    get maxSteps() {
+      return int("AGENT_MAX_STEPS", 25);
+    },
+  },
+
+  get cronSecret() {
+    return env("CRON_SECRET");
+  },
+
   stripe: {
     get secretKey() {
       return env("STRIPE_SECRET_KEY");
