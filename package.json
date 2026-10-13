@@ -12,7 +12,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply hatable --remote",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "set-key": "bash scripts/set-anthropic-key.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
