@@ -1,0 +1,24 @@
+# Copy to .dev.vars for `wrangler dev` / `npm run preview`, or to .env.local for `next dev`.
+# Everything is optional in development: with no keys, Hatable runs mock roasts,
+# screenshots with your local Chrome, and unlocks reports without payment.
+
+# Claude (Haiku for free roasts, Opus for paid reports). Unset = mock mode in dev.
+ANTHROPIC_API_KEY=
+
+# Stripe. Unset = the $9 button unlocks for free in development.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+
+# Salt for hashing visitor IPs (rate limiting). Any random string.
+IP_HASH_SALT=
+
+# Optional: use real Cloudflare Browser Run from local dev instead of local Chrome.
+# Token needs the "Browser Run - Edit" permission.
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_BROWSER_TOKEN=
+
+# Optional overrides
+# AI_MODE=mock
+# ROAST_EFFORT=medium
+# REPORT_EFFORT=high
+# CHROME_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
