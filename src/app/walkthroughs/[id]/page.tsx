@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fmtDate, fmtTime } from "@/lib/format";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getWalkthrough } from "@/lib/walkthroughs";
@@ -28,7 +29,7 @@ export default async function WalkthroughPage({ params }: PageProps<"/walkthroug
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 sm:px-6">
         <p className="font-mono text-xs tracking-widest text-muted uppercase">
           Agent walkthrough · {w.mode === "verified" ? "verified, full access" : "read-only"} ·{" "}
-          {new Date(w.createdAt).toLocaleString()}
+          {fmtDate(w.createdAt)}, {fmtTime(w.createdAt)}
         </p>
         <h1 className="mt-2 font-display text-[clamp(3rem,8vw,5.5rem)] leading-[0.9] uppercase">
           A stranger tries <span className="text-hate">{host}</span>

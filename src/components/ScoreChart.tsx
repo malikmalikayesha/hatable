@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { fmtDate, fmtTime } from "@/lib/format";
 
 export type ScorePoint = { id: string; at: string; score: number; verdict: string };
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 /** Tiny trend line for a site card. Fixed 0-100 domain so cards compare honestly. */
 export function Sparkline({ points, className = "h-10 w-32" }: { points: ScorePoint[]; className?: string }) {
@@ -52,6 +52,9 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
   }
 
   const hp = hover === null ? null : points[hover];
+  const sameDay = new Set(points.map((p) => fmtDate(p.at))).size < points.length;
+  const tickLabel = (p: ScorePoint, i: number) =>
+    sameDay && (i === 0 || fmtDate(points[i - 1].at) === fmtDate(p.at)) ? fmtTime(p.at).replace(" UTC", "") : fmtDate(p.at);
   const tickEvery = Math.max(1, Math.ceil(points.length / 6));
 
   return (
@@ -82,7 +85,7 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
         {points.map((p, i) =>
           i % tickEvery === 0 || i === points.length - 1 ? (
             <text key={p.id} x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted font-mono text-[11px]">
-              {fmtDate(p.at)}
+              {tickLabel(p, i)}
             </text>
           ) : null,
         )}
@@ -105,7 +108,9 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
           className="pointer-events-none absolute top-2 z-10 w-64 border-2 border-paper bg-ink-2 p-3 text-sm shadow-[4px_4px_0_var(--hate)]"
           style={{ left: `clamp(0px, calc(${(x(hover!) / W) * 100}% - 8rem), calc(100% - 16rem))` }}
         >
-          <p className="font-mono text-[11px] tracking-widest text-muted uppercase">{fmtDate(hp.at)}</p>
+          <p className="font-mono text-[11px] tracking-widest text-muted uppercase">
+            {fmtDate(hp.at)}, {fmtTime(hp.at)}
+          </p>
           <p className="font-display text-3xl text-paper">
             {hp.score}
             <span className="text-base text-muted">/100</span>

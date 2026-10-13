@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fmtDate } from "@/lib/format";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
@@ -83,7 +84,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                               <p className="truncate font-mono text-sm text-paper">{host(site.url)}</p>
                               <p className="mt-1 font-mono text-[11px] tracking-widest text-muted uppercase">
                                 {site.verifiedAt ? "✓ Verified" : "Unverified"} ·{" "}
-                                {site.lastRoastAt ? `roasted ${new Date(site.lastRoastAt).toLocaleDateString()}` : "not roasted yet"}
+                                {site.lastRoastAt ? `roasted ${fmtDate(site.lastRoastAt)}` : "not roasted yet"}
                               </p>
                             </div>
                             <span className="font-mono text-xs text-muted group-hover:text-paper">Open →</span>

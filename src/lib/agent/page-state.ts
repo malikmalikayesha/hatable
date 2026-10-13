@@ -43,9 +43,10 @@ function collectInPage() {
   const elements = els.map((el, i) => {
     el.setAttribute("data-hatable-id", String(i + 1));
     const h = el as HTMLElement & { disabled?: boolean; value?: string };
+    const firstLine = (h.innerText || "").split("\n").map((l) => l.trim()).find(Boolean) ?? "";
     const text = (
-      h.innerText ||
       el.getAttribute("aria-label") ||
+      firstLine ||
       el.getAttribute("placeholder") ||
       (el.tagName === "INPUT" ? "" : h.value) ||
       el.getAttribute("title") ||

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fmtDate } from "@/lib/format";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { hatabilityLabel } from "@/lib/ai/schemas";
@@ -59,7 +60,7 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
             {first && latest && first.id !== latest.id && (
               <p className={`mt-4 font-mono text-sm ${latest.result.hatability <= first.result.hatability ? "text-acid" : "text-hate"}`}>
                 {first.result.hatability} → {latest.result.hatability} since{" "}
-                {new Date(first.createdAt).toLocaleDateString()}
+                {fmtDate(first.createdAt)}
               </p>
             )}
             {latest && (
@@ -91,7 +92,7 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
                   <span className="w-12 shrink-0 text-right font-display text-3xl text-hate">{r.result.hatability}</span>
                   <span className="min-w-0 flex-1 text-paper/85">“{r.result.verdict}”</span>
                   <span className="hidden shrink-0 font-mono text-xs text-muted sm:block">
-                    {new Date(r.createdAt).toLocaleDateString()}
+                    {fmtDate(r.createdAt)}
                   </span>
                 </Link>
               </li>
@@ -125,7 +126,7 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
                   <li key={wt.id}>
                     <Link href={`/walkthroughs/${wt.id}`} className="block py-3 hover:bg-ink-2">
                       <p className="font-mono text-[11px] tracking-widest text-muted uppercase">
-                        {new Date(wt.createdAt).toLocaleDateString()} · {wt.status}
+                        {fmtDate(wt.createdAt)} · {wt.status}
                         {wt.result && ` · ${wt.result.findings.length} findings`}
                       </p>
                       <p className="mt-1 line-clamp-2 text-paper/85">
@@ -147,7 +148,7 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
               only clicks around. Add <span className="font-bold text-paper">either</span> of these, then verify.
             </p>
             <div className="mt-6 grid gap-5 lg:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-[11px] tracking-widest text-muted uppercase">Option 1 · meta tag in your homepage &lt;head&gt;</p>
                 <div className="mt-2 flex items-start gap-3">
                   <code className="min-w-0 flex-1 overflow-x-auto border border-line bg-ink p-3 font-mono text-xs whitespace-nowrap">
@@ -156,7 +157,7 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
                   <CopyButton text={verificationMeta(site)} />
                 </div>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-[11px] tracking-widest text-muted uppercase">Option 2 · DNS TXT record on {new URL(site.url).hostname}</p>
                 <div className="mt-2 flex items-start gap-3">
                   <code className="min-w-0 flex-1 overflow-x-auto border border-line bg-ink p-3 font-mono text-xs whitespace-nowrap">
