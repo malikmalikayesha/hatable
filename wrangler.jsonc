@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hatable",
-  "main": ".open-next/worker.js",
+  // worker.ts wraps the OpenNext app and adds the cron handler.
+  "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   // global_fetch_strictly_public: fetch() can only reach the public internet (SSRF guard).
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -10,6 +11,8 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Hourly: picks up tracked sites whose last roast is over a week old.
+  "triggers": { "crons": ["17 * * * *"] },
 
   "d1_databases": [
     {
@@ -40,5 +43,6 @@
     "REPORT_PRICE_CENTS": "900"
   }
   // Secrets (set with `npx wrangler secret put NAME`):
-  //   ANTHROPIC_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, IP_HASH_SALT
+  //   ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID (if the key isn't workspace-scoped),
+  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, IP_HASH_SALT, RESEND_API_KEY, CRON_SECRET
 }
