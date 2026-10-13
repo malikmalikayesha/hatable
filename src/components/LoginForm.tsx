@@ -61,7 +61,7 @@ export function LoginForm({ next }: { next: string }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@yourstartup.com"
-        className="w-full border-2 border-paper bg-ink-2 px-4 py-3 font-mono text-lg text-paper placeholder:text-muted/60 focus:outline-none"
+        className="w-full border-2 border-paper bg-ink-2 px-4 py-3 font-mono text-lg text-paper placeholder:text-muted/60 focus:outline-none focus-visible:outline-none"
       />
       <button
         type="submit"

@@ -19,7 +19,7 @@ export class UserFacingError extends Error {
 /** Turns whatever people paste ("myapp.com", "HTTPS://MyApp.com/?utm=x#top") into a canonical URL. */
 export function normalizeUrl(input: string): URL {
   let raw = input.trim();
-  if (!raw) throw new UserFacingError("Paste a URL first. We can't roast the void.");
+  if (!raw) throw new UserFacingError("Paste a URL first. We can’t roast the void.");
   if (raw.length > 2048) throw new UserFacingError("That URL is longer than your onboarding flow.");
   if (!/^https?:\/\//i.test(raw)) raw = `https://${raw}`;
 
@@ -27,13 +27,13 @@ export function normalizeUrl(input: string): URL {
   try {
     url = new URL(raw);
   } catch {
-    throw new UserFacingError("That doesn't look like a URL. Try something like myapp.com.");
+    throw new UserFacingError("That doesn’t look like a URL. Try something like myapp.com.");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new UserFacingError("Only http and https links, please.");
   }
   if (url.username || url.password) {
-    throw new UserFacingError("Please don't paste credentials into URLs. Anywhere. Ever.");
+    throw new UserFacingError("Please don’t paste credentials into URLs. Anywhere. Ever.");
   }
   if (!url.hostname.includes(".") || isBlockedHostname(url.hostname)) {
     throw new UserFacingError("We only roast public websites.");
@@ -100,7 +100,7 @@ export async function assertPublicHost(url: URL): Promise<void> {
   try {
     addresses = await lookup(url.hostname, { all: true });
   } catch {
-    throw new UserFacingError(`We couldn't find ${url.hostname}. Is it live?`, 422);
+    throw new UserFacingError(`We couldn’t find ${url.hostname}. Is it live?`, 422);
   }
   if (addresses.length === 0 || addresses.some((a) => isPrivateIp(a.address))) {
     throw new UserFacingError("We only roast public websites.");

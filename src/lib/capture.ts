@@ -142,7 +142,7 @@ async function captureWithBrowserRun(call: BrowserRunCall, url: URL, opts: { mob
   const status = json.meta?.status ?? 200;
   if (status >= 400) {
     throw new UserFacingError(
-      `Your site answered with HTTP ${status}. We can't roast an error page (well, we could).`,
+      `Your site answered with HTTP ${status}. We can’t roast an error page (well, we could).`,
       422,
     );
   }
@@ -239,7 +239,7 @@ async function renderInContext(browser: Browser, url: URL, contextOptions: Conte
     const response = await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 25_000 });
     if (response && response.status() >= 400) {
       throw new UserFacingError(
-        `Your site answered with HTTP ${response.status()}. We can't roast an error page (well, we could).`,
+        `Your site answered with HTTP ${response.status()}. We can’t roast an error page (well, we could).`,
         422,
       );
     }
@@ -283,7 +283,7 @@ async function fetchHtml(start: URL): Promise<{ html: string; finalUrl: string }
         signal: AbortSignal.timeout(12_000),
       });
     } catch {
-      throw new UserFacingError(`We couldn't reach ${current.hostname}. Is it down, or just shy?`, 422);
+      throw new UserFacingError(`We couldn’t reach ${current.hostname}. Is it down, or just shy?`, 422);
     }
 
     if (res.status >= 300 && res.status < 400) {
@@ -295,18 +295,18 @@ async function fetchHtml(start: URL): Promise<{ html: string; finalUrl: string }
     }
     if (res.status >= 400) {
       throw new UserFacingError(
-        `Your site answered with HTTP ${res.status}. We can't roast an error page (well, we could).`,
+        `Your site answered with HTTP ${res.status}. We can’t roast an error page (well, we could).`,
         422,
       );
     }
     const type = res.headers.get("content-type") ?? "";
     if (!type.includes("html")) {
-      throw new UserFacingError("That link isn't a web page. Send us the page people actually land on.", 422);
+      throw new UserFacingError("That link isn’t a web page. Send us the page people actually land on.", 422);
     }
     const html = await readCapped(res, MAX_HTML_BYTES);
     return { html, finalUrl: current.toString() };
   }
-  throw new UserFacingError("Too many redirects. Even your URL can't commit.", 422);
+  throw new UserFacingError("Too many redirects. Even your URL can’t commit.", 422);
 }
 
 async function readCapped(res: Response, maxBytes: number): Promise<string> {

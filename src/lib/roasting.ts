@@ -56,16 +56,16 @@ export async function createRoast(
   const since = new Date(Date.now() - DAY);
   const everyone = await countRoastsSince(since);
   if (everyone >= config.limits.roastsPerDay) {
-    throw new UserFacingError("We've roasted so many apps today that the oven needs a break. Try again later.", 503);
+    throw new UserFacingError("We’ve roasted so many apps today that the oven needs a break. Try again later.", 503);
   }
   if (!opts.scheduled) {
     if (pro) {
       if ((await countRoastsSince(since, { userId: opts.user!.id })) >= config.pro.roastsPerDay) {
-        throw new UserFacingError(`You've hit today's fair-use cap of ${config.pro.roastsPerDay} roasts. Impressive. Tomorrow.`, 429);
+        throw new UserFacingError(`You’ve hit today’s fair-use cap of ${config.pro.roastsPerDay} roasts. Impressive. Tomorrow.`, 429);
       }
     } else if ((await countRoastsSince(since, { ipHash })) >= config.limits.roastsPerIpPerDay) {
       throw new UserFacingError(
-        `That's your ${config.limits.roastsPerIpPerDay} free roasts for today. Go Pro for unlimited, or come back tomorrow.`,
+        `That’s your ${config.limits.roastsPerIpPerDay} free roasts for today. Go Pro for unlimited, or come back tomorrow.`,
         429,
       );
     }
@@ -73,7 +73,7 @@ export async function createRoast(
 
   const snapshot = await capturePage(url);
   if (!snapshot.desktopShot && snapshot.text.length < 40 && snapshot.headings.length === 0) {
-    throw new UserFacingError("We loaded your page and found... nothing. Even we can't hate what we can't see.", 422);
+    throw new UserFacingError("We loaded your page and found... nothing. Even we can’t hate what we can’t see.", 422);
   }
   // Re-roasts of a tracked site: an unchanged page keeps its score instead of re-rolling the dice.
   const contentHash = await sha256Hex(

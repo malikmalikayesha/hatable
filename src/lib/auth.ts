@@ -102,7 +102,7 @@ export async function requireUser(): Promise<User> {
 
 export async function requirePro(): Promise<User> {
   const user = await requireUser();
-  if (user.plan !== "pro") throw new UserFacingError("That's a Pro feature. Upgrade to unlock it.", 402);
+  if (user.plan !== "pro") throw new UserFacingError("That’s a Pro feature. Upgrade to unlock it.", 402);
   return user;
 }
 

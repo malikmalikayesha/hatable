@@ -53,7 +53,7 @@ export function RoastForm({ size = "lg", autoFocus = false }: { size?: "lg" | "m
           Your app’s URL
         </label>
         <div
-          className={`flex w-full flex-col gap-2 border-2 border-paper bg-ink-2 p-2 shadow-[6px_6px_0_var(--hate)] transition-shadow focus-within:shadow-[8px_8px_0_var(--hate)] sm:flex-row`}
+          className={`flex w-full flex-col gap-2 border-2 border-paper bg-ink-2 p-2 shadow-[6px_6px_0_var(--hate)] transition-shadow focus-within:border-acid focus-within:shadow-[8px_8px_0_var(--hate)] sm:flex-row`}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
             <span className="font-mono text-muted select-none" aria-hidden="true">
@@ -70,7 +70,7 @@ export function RoastForm({ size = "lg", autoFocus = false }: { size?: "lg" | "m
               placeholder="yourstartup.lovable.app"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className={`w-full min-w-0 bg-transparent font-mono text-paper placeholder:text-muted/60 focus:outline-none ${big ? "py-3 text-lg" : "py-2 text-base"}`}
+              className={`w-full min-w-0 bg-transparent font-mono text-paper placeholder:text-muted/60 focus:outline-none focus-visible:outline-none ${big ? "py-3 text-lg" : "py-2 text-base"}`}
             />
           </div>
           <button

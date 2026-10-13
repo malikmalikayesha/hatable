@@ -70,7 +70,7 @@ export function detectFingerprints(snapshot: PageSnapshot): Fingerprints {
 
   if (/gptengineer\.js|cdn\.gpteng\.co/i.test(html)) {
     builtWith ??= "Lovable";
-    add("gpteng", "Lovable's gptengineer.js script left in", "busted");
+    add("gpteng", "Lovable’s gptengineer.js script left in", "busted");
   }
   if (/data-lov-id=|lovable-tagger/i.test(html)) {
     builtWith ??= "Lovable";
@@ -98,7 +98,7 @@ export function detectFingerprints(snapshot: PageSnapshot): Fingerprints {
   else if (gradients >= 4) add("gradients", `Gradients ×${gradients}`, "tell");
 
   if (/family=Inter\b|font-family:\s*["']?Inter\b|__Inter_|\binter-var\b/i.test(html)) {
-    add("inter", "Inter. Of course it's Inter.", "tell");
+    add("inter", "Inter. Of course it’s Inter.", "tell");
   }
   if (/class="[^"]*\blucide\b/i.test(html)) add("lucide", "Lucide icons", "tell");
   if (/text-muted-foreground|ring-offset-background|data-radix-/i.test(html)) {

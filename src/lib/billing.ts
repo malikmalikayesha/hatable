@@ -7,11 +7,11 @@ import { UserFacingError } from "./url";
 
 /** Starts a Pro subscription. Returns where to send the browser. */
 export async function startProCheckout(user: User): Promise<string> {
-  if (user.plan === "pro") throw new UserFacingError("You're already Pro. We can't hate you any harder.");
+  if (user.plan === "pro") throw new UserFacingError("You’re already Pro. We can’t hate you any harder.");
 
   const s = stripe();
   if (!s) {
-    if (!config.pro.allowFreeUpgrade) throw new UserFacingError("Payments aren't set up yet. Check back soon.", 503);
+    if (!config.pro.allowFreeUpgrade) throw new UserFacingError("Payments aren’t set up yet. Check back soon.", 503);
     const end = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     await setSubscription(user.id, { id: "dev", status: "active", currentPeriodEnd: end });
     return "/dashboard?upgraded=1";
@@ -55,7 +55,7 @@ export async function startProCheckout(user: User): Promise<string> {
 export async function billingPortalUrl(user: User): Promise<string> {
   const s = stripe();
   if (!s) {
-    if (!config.pro.allowFreeUpgrade) throw new UserFacingError("Billing isn't set up yet.", 503);
+    if (!config.pro.allowFreeUpgrade) throw new UserFacingError("Billing isn’t set up yet.", 503);
     // Dev without Stripe: the "manage" button just cancels.
     await setSubscription(user.id, { id: null, status: "canceled", currentPeriodEnd: null });
     return "/dashboard";

@@ -106,7 +106,7 @@ export function AddSiteForm() {
           onChange={(e) => setUrl(e.target.value)}
           placeholder="yourstartup.com"
           spellCheck={false}
-          className="min-w-0 flex-1 border-2 border-paper bg-ink-2 px-4 py-2.5 font-mono text-paper placeholder:text-muted/60 focus:outline-none"
+          className="min-w-0 flex-1 border-2 border-paper bg-ink-2 px-4 py-2.5 font-mono text-paper placeholder:text-muted/60 focus:outline-none focus-visible:outline-none"
         />
         <button type="submit" disabled={busy} className={primary}>
           {busy ? "Roasting…" : "Track + roast"}
@@ -252,7 +252,7 @@ export function CompareForm({ defaultUrl }: { defaultUrl: string }) {
             onChange={(e) => setUrls((prev) => prev.map((p, j) => (j === i ? e.target.value : p)))}
             placeholder={i === 0 ? "yourstartup.com" : i === 1 ? "competitor.com" : "optional"}
             spellCheck={false}
-            className="min-w-0 flex-1 border border-line bg-ink-2 px-3 py-2 font-mono text-sm text-paper placeholder:text-muted/50 focus:border-paper focus:outline-none"
+            className="min-w-0 flex-1 border border-line bg-ink-2 px-3 py-2 font-mono text-sm text-paper placeholder:text-muted/50 focus:border-paper focus:outline-none focus-visible:outline-none"
           />
         </div>
       ))}

@@ -114,7 +114,7 @@ export async function createWalkthrough(input: {
   if ((running?.n ?? 0) > 0) throw new UserFacingError("One walkthrough at a time. Let the agent finish its current run.", 409);
   if ((await walkthroughsUsedThisMonth(input.userId)) >= config.pro.walkthroughsPerMonth) {
     throw new UserFacingError(
-      `You've used all ${config.pro.walkthroughsPerMonth} walkthroughs this month. They reset on the 1st.`,
+      `You’ve used all ${config.pro.walkthroughsPerMonth} walkthroughs this month. They reset on the 1st.`,
       429,
     );
   }

@@ -6,7 +6,7 @@ const LINES = [
   "Sarah K. is not real",
   "One button. One job.",
   "Who is this for?",
-  "We read the whole page so your users don't have to",
+  "We read the whole page so your users don’t have to",
 ];
 
 export function Ticker() {

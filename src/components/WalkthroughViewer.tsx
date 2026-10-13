@@ -203,8 +203,8 @@ export function StartWalkthrough({ siteId, verified, remaining }: { siteId: stri
         value={goal}
         onChange={(e) => setGoal(e.target.value)}
         maxLength={300}
-        placeholder={verified ? "e.g. Sign up and create your first project" : "e.g. Figure out what it costs and who it's for"}
-        className="w-full border border-line bg-ink px-3 py-2.5 text-paper placeholder:text-muted/50 focus:border-paper focus:outline-none"
+        placeholder={verified ? "e.g. Sign up and create your first project" : "e.g. Figure out what it costs and who it’s for"}
+        className="w-full border border-line bg-ink px-3 py-2.5 text-paper placeholder:text-muted/50 focus:border-paper focus:outline-none focus-visible:outline-none"
       />
       <button
         type="submit"

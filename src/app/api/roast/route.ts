@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Send JSON like { \"url\": \"myapp.com\" }." }, { status: 400 });
   }
   if (typeof url !== "string") {
-    return Response.json({ error: "Paste a URL first. We can't roast the void." }, { status: 400 });
+    return Response.json({ error: "Paste a URL first. We can’t roast the void." }, { status: 400 });
   }
 
   try {
@@ -19,6 +19,6 @@ export async function POST(req: Request) {
   } catch (err) {
     if (err instanceof UserFacingError) return Response.json({ error: err.message }, { status: err.status });
     console.error("[api/roast]", err);
-    return Response.json({ error: "Something broke while roasting. It's not you, it's us (this time)." }, { status: 500 });
+    return Response.json({ error: "Something broke while roasting. It’s not you, it’s us (this time)." }, { status: 500 });
   }
 }
