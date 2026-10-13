@@ -112,7 +112,7 @@ export default function Home() {
         <section id="pricing" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-24 sm:px-6">
           <h2 className="font-display text-5xl uppercase sm:text-6xl">Pricing</h2>
           <p className="mt-4 max-w-xl text-paper/70">The roast is free. The fix costs less than the domain you haven’t bought yet.</p>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
             <PriceCard
               name="The Roast"
               price="$0"
@@ -136,6 +136,21 @@ export default function Home() {
                 "Mobile teardown",
                 "Vibe detox: stop looking AI-generated",
                 "A copy-paste fix prompt for Lovable, Bolt, v0, or Cursor",
+              ]}
+            />
+            <PriceCard
+              name="Pro"
+              price="$19"
+              per="/mo"
+              blurb="For founders who keep shipping."
+              href="/login?next=/dashboard"
+              cta="Go Pro"
+              items={[
+                "Unlimited roasts (fair use)",
+                "Score history for up to 10 sites",
+                "Weekly auto re-roasts",
+                "Roast 3 competitors side by side",
+                "10 agent walkthroughs a month: an AI clicks through your app like a real user",
               ]}
             />
           </div>
@@ -217,15 +232,21 @@ function ExampleCard() {
 function PriceCard({
   name,
   price,
+  per,
   blurb,
   items,
   featured = false,
+  href = "#top",
+  cta,
 }: {
   name: string;
   price: string;
+  per?: string;
   blurb: string;
   items: string[];
   featured?: boolean;
+  href?: string;
+  cta?: string;
 }) {
   return (
     <div
@@ -238,8 +259,11 @@ function PriceCard({
       )}
       <h3 className="font-display text-3xl tracking-wide uppercase">{name}</h3>
       <p className="mt-1 text-sm text-muted">{blurb}</p>
-      <p className="mt-6 font-display text-7xl">{price}</p>
-      <ul className="mt-6 space-y-3">
+      <p className="mt-6 font-display text-7xl">
+        {price}
+        {per && <span className="text-3xl text-muted">{per}</span>}
+      </p>
+      <ul className="mt-6 mb-8 space-y-3">
         {items.map((item) => (
           <li key={item} className="flex gap-3 text-paper/85">
             <span className={featured ? "text-hate" : "text-muted"}>✕</span>
@@ -248,10 +272,10 @@ function PriceCard({
         ))}
       </ul>
       <a
-        href="#top"
-        className={`mt-8 block py-3 text-center font-display text-xl tracking-wide uppercase transition-colors ${featured ? "bg-hate text-ink hover:bg-paper" : "border-2 border-paper hover:bg-paper hover:text-ink"}`}
+        href={href}
+        className={`mt-auto block py-3 text-center font-display text-xl tracking-wide uppercase transition-colors ${featured ? "bg-hate text-ink hover:bg-paper" : "border-2 border-paper hover:bg-paper hover:text-ink"}`}
       >
-        {featured ? "Roast first, then unlock" : "Roast my app"}
+        {cta ?? (featured ? "Roast first, then unlock" : "Roast my app")}
       </a>
     </div>
   );
