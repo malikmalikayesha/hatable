@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { currentUser } from "@/lib/auth";
 
 export function BrokenHeart({ className = "h-7 w-7" }: { className?: string }) {
   return (
@@ -32,8 +33,24 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="no-print relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
       <Logo />
-      <nav className="flex items-center gap-5 font-mono text-xs tracking-wider text-muted uppercase">{children}</nav>
+      <nav className="flex items-center gap-5 font-mono text-xs tracking-wider text-muted uppercase">
+        {children}
+        <AccountLink />
+      </nav>
     </header>
+  );
+}
+
+async function AccountLink() {
+  const user = await currentUser();
+  return user ? (
+    <Link href="/dashboard" className="border border-line px-3 py-1.5 text-paper hover:border-paper">
+      Dashboard{user.plan === "pro" && <span className="ml-2 text-hate">Pro</span>}
+    </Link>
+  ) : (
+    <Link href="/login" className="border border-line px-3 py-1.5 text-paper hover:border-paper">
+      Log in
+    </Link>
   );
 }
 
