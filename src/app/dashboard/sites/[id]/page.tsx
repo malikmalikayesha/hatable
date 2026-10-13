@@ -9,6 +9,9 @@ import { SiteFooter, SiteHeader } from "@/components/Logo";
 import { CopyButton } from "@/components/RoastActions";
 import { AutoReroastToggle, ReroastButton, RemoveSiteButton, VerifyButton } from "@/components/DashboardActions";
 import { ScoreChart } from "@/components/ScoreChart";
+import { StartWalkthrough } from "@/components/WalkthroughViewer";
+import { config } from "@/lib/config";
+import { listWalkthroughs, walkthroughsUsedThisMonth } from "@/lib/walkthroughs";
 
 export const metadata: Metadata = { title: "Site", robots: { index: false } };
 
@@ -20,7 +23,11 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
   const site = await getSite(id, user.id);
   if (!site) notFound();
 
-  const history = await roastsForSite(site.id);
+  const [history, walkthroughs, used] = await Promise.all([
+    roastsForSite(site.id),
+    listWalkthroughs(site.id, user.id),
+    walkthroughsUsedThisMonth(user.id),
+  ]);
   const latest = history[history.length - 1];
   const first = history[0];
   const host = new URL(site.url).hostname.replace(/^www\./, "");
@@ -90,6 +97,46 @@ export default async function SitePage({ params }: PageProps<"/dashboard/sites/[
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="mt-16 grid gap-10 border-2 border-line p-6 sm:p-8 lg:grid-cols-[1fr_1fr]">
+          <div>
+            <p className="font-mono text-xs tracking-widest text-hate uppercase">Agent walkthrough</p>
+            <h2 className="mt-2 font-display text-4xl uppercase">Send in a stranger</h2>
+            <p className="mt-3 text-paper/75">
+              An AI opens a real browser and tries to use your site like a first-time visitor, clicking, reading, and
+              noting every place it gets confused or stuck. You watch it live.
+            </p>
+            <div className="mt-6">
+              <StartWalkthrough
+                siteId={site.id}
+                verified={Boolean(site.verifiedAt)}
+                remaining={Math.max(0, config.pro.walkthroughsPerMonth - used)}
+              />
+            </div>
+          </div>
+          <div>
+            <h3 className="font-mono text-[11px] tracking-widest text-muted uppercase">Past walkthroughs</h3>
+            {walkthroughs.length === 0 ? (
+              <p className="mt-4 text-paper/60">None yet.</p>
+            ) : (
+              <ol className="mt-4 divide-y divide-line border-y border-line">
+                {walkthroughs.map((wt) => (
+                  <li key={wt.id}>
+                    <Link href={`/walkthroughs/${wt.id}`} className="block py-3 hover:bg-ink-2">
+                      <p className="font-mono text-[11px] tracking-widest text-muted uppercase">
+                        {new Date(wt.createdAt).toLocaleDateString()} · {wt.status}
+                        {wt.result && ` · ${wt.result.findings.length} findings`}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-paper/85">
+                        {wt.result ? `“${wt.result.verdict}”` : wt.error ?? wt.goal ?? "In progress"}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
         </section>
 
         {!site.verifiedAt && (
