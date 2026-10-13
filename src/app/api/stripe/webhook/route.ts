@@ -1,3 +1,4 @@
+import { syncSubscription } from "@/lib/billing";
 import { markReportPaid } from "@/lib/store";
 import { verifyWebhook } from "@/lib/stripe";
 
@@ -13,10 +14,19 @@ export async function POST(req: Request) {
     return new Response("Bad signature", { status: 400 });
   }
 
-  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    const session = event.data.object;
-    const token = session.metadata?.report_token;
-    if (token && session.payment_status === "paid") await markReportPaid(token);
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const session = event.data.object;
+      const token = session.metadata?.report_token;
+      if (token && session.payment_status === "paid") await markReportPaid(token);
+      break;
+    }
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+      await syncSubscription(event.data.object);
+      break;
   }
   // Generation starts when the buyer lands on (or returns to) their report page.
   return new Response("ok");
