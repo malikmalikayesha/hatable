@@ -171,9 +171,9 @@ function markdownToText(md: string): string {
  * ------------------------------------------------------------------------- */
 
 // Read through process.env so no bundler can constant-fold it into a static import.
-const playwrightModule = () => process.env.HATABLE_PLAYWRIGHT_MODULE || "playwright-core";
+export const playwrightModule = () => process.env.HATABLE_PLAYWRIGHT_MODULE || "playwright-core";
 
-async function localChromePath(): Promise<string> {
+export async function localChromePath(): Promise<string> {
   if (config.capture.chromePath) return config.capture.chromePath;
   if (config.isProd) return "";
   const { existsSync } = await import("node:fs");
