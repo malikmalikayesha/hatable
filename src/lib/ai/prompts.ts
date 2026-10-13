@@ -80,6 +80,17 @@ ${snapshot.text || "(no readable text; the page may render everything client-sid
 </page>`;
 }
 
+/** For re-roasts of a tracked site: keeps the score honest across runs. */
+export function previousRoastContext(prev: RoastResult): string {
+  return `<previous_roast>
+This site was roasted before, and the page has changed since. Last time: hatability ${prev.hatability}, vibe_coded ${prev.vibe_coded}.
+Verdict: ${prev.verdict}
+Issues then: ${[...prev.burns.map((b) => b.title), ...prev.issues.map((i) => i.title)].join("; ")}
+</previous_roast>
+
+Score consistently with the previous roast: start from its numbers and move them only for differences you can actually see. Fixed problems lower hatability; new problems raise it; an unchanged problem keeps its weight. Write fresh burns (don't repeat old lines), and if they fixed something, you may grudgingly acknowledge it in one_nice_thing.`;
+}
+
 export function firstPassContext(roast: RoastResult): string {
   return `<first_pass>
 Verdict: ${roast.verdict}

@@ -5,7 +5,7 @@ import { config } from "../config";
 import type { PageSnapshot } from "../capture";
 import type { Fingerprints } from "../fingerprints";
 import { UserFacingError } from "../url";
-import { REPORT_SYSTEM, ROAST_SYSTEM, firstPassContext, pageContext } from "./prompts";
+import { REPORT_SYSTEM, ROAST_SYSTEM, firstPassContext, pageContext, previousRoastContext } from "./prompts";
 import { ReportSchema, RoastSchema, tidyReport, tidyRoast, type ReportResult, type RoastResult } from "./schemas";
 import { mockReport, mockRoast } from "./mock";
 
@@ -23,14 +23,18 @@ function image(buffer: Buffer): Anthropic.ImageBlockParam {
 }
 
 /** Free roast: Claude Haiku, fast and cheap, structured output. */
-export async function generateRoast(snapshot: PageSnapshot, fingerprints: Fingerprints): Promise<RoastResult> {
+export async function generateRoast(
+  snapshot: PageSnapshot,
+  fingerprints: Fingerprints,
+  previous?: RoastResult | null,
+): Promise<RoastResult> {
   if (config.ai.mode === "mock") return mockRoast(snapshot, fingerprints);
 
   const content: Anthropic.ContentBlockParam[] = [];
   if (snapshot.desktopShot) content.push(image(snapshot.desktopShot));
   content.push({
     type: "text",
-    text: `${snapshot.desktopShot ? "Above: the page above the fold on a 1440px desktop." : "No screenshot was available."}\n\n${pageContext(snapshot, fingerprints)}\n\nRoast it.`,
+    text: `${snapshot.desktopShot ? "Above: the page above the fold on a 1440px desktop." : "No screenshot was available."}\n\n${pageContext(snapshot, fingerprints)}${previous ? `\n\n${previousRoastContext(previous)}` : ""}\n\nRoast it.`,
   });
 
   try {

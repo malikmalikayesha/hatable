@@ -13,8 +13,10 @@ import {
   getReport,
   getRoast,
   insertRoast,
+  latestRoastForSite,
   putScreenshot,
   type Roast,
+  type StoredSnapshot,
 } from "./store";
 import { markSiteRoasted } from "./sites";
 import { UserFacingError, cacheKeyFor, normalizeUrl } from "./url";
@@ -40,7 +42,7 @@ export async function createRoast(
   rawUrl: string,
   headers: Headers,
   opts: RoastOptions = {},
-): Promise<{ id: string; cached: boolean }> {
+): Promise<{ id: string; cached: boolean; unchanged?: boolean }> {
   const url = normalizeUrl(rawUrl);
   const urlKey = cacheKeyFor(url);
   const pro = isPro(opts.user ?? null);
@@ -73,8 +75,18 @@ export async function createRoast(
   if (!snapshot.desktopShot && snapshot.text.length < 40 && snapshot.headings.length === 0) {
     throw new UserFacingError("We loaded your page and found... nothing. Even we can't hate what we can't see.", 422);
   }
+  // Re-roasts of a tracked site: an unchanged page keeps its score instead of re-rolling the dice.
+  const contentHash = await sha256Hex(
+    [snapshot.title, snapshot.description, ...snapshot.headings, ...snapshot.ctas, snapshot.text].join("\n"),
+  );
+  const previous = opts.siteId ? await latestRoastForSite(opts.siteId) : null;
+  if (previous && (previous.contentHash === contentHash || sameContent(previous.snapshot, snapshot))) {
+    await markSiteRoasted(opts.siteId!, new Date().toISOString());
+    return { id: previous.id, cached: true, unchanged: true };
+  }
+
   const fingerprints = detectFingerprints(snapshot);
-  const result = await generateRoast(snapshot, fingerprints);
+  const result = await generateRoast(snapshot, fingerprints, previous?.result);
 
   const id = randomId(10);
   if (snapshot.desktopShot) await putScreenshot(shotKey(id), snapshot.desktopShot);
@@ -94,10 +106,27 @@ export async function createRoast(
     snapshot: stored,
     userId: opts.user?.id ?? null,
     siteId: opts.siteId ?? null,
+    contentHash,
   };
   await insertRoast(roast, ipHash);
   if (opts.siteId) await markSiteRoasted(opts.siteId, roast.createdAt);
   return { id, cached: false };
+}
+
+/**
+ * Near-identical pages count as unchanged: typewriter placeholders, rotating
+ * testimonials and live counters shouldn't re-roll the score.
+ */
+function sameContent(prev: StoredSnapshot, next: StoredSnapshot): boolean {
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+  if (prev.title !== next.title || !same(prev.headings, next.headings) || !same(prev.ctas, next.ctas)) return false;
+  const words = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []);
+  const a = words(prev.text);
+  const b = words(next.text);
+  if (a.size === 0 && b.size === 0) return true;
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  return shared / (a.size + b.size - shared) >= 0.97;
 }
 
 /**

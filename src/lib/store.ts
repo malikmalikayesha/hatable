@@ -25,6 +25,7 @@ export type Roast = {
   snapshot: StoredSnapshot;
   userId: string | null;
   siteId: string | null;
+  contentHash: string | null;
 };
 
 export type ReportStatus = "pending_payment" | "paid" | "generating" | "ready" | "failed";
@@ -56,6 +57,7 @@ type RoastRow = {
   snapshot: string;
   user_id: string | null;
   site_id: string | null;
+  content_hash: string | null;
 };
 
 const toRoast = (r: RoastRow): Roast => ({
@@ -71,6 +73,7 @@ const toRoast = (r: RoastRow): Roast => ({
   snapshot: JSON.parse(r.snapshot),
   userId: r.user_id,
   siteId: r.site_id,
+  contentHash: r.content_hash,
 });
 
 export async function getRoast(id: string): Promise<Roast | null> {
@@ -92,8 +95,8 @@ export async function insertRoast(roast: Roast, ipHash: string): Promise<void> {
   const { db } = await bindings();
   await db
     .prepare(
-      `INSERT INTO roasts (id, url, url_key, ip_hash, created_at, title, engine, has_shot, fingerprints, result, snapshot, user_id, site_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO roasts (id, url, url_key, ip_hash, created_at, title, engine, has_shot, fingerprints, result, snapshot, user_id, site_id, content_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       roast.id,
@@ -109,6 +112,7 @@ export async function insertRoast(roast: Roast, ipHash: string): Promise<void> {
       JSON.stringify(roast.snapshot),
       roast.userId,
       roast.siteId,
+      roast.contentHash,
     )
     .run();
 }
@@ -122,6 +126,15 @@ export async function countRoastsSince(since: Date, by: { ipHash?: string; userI
       ? db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE ip_hash = ? AND created_at > ?").bind(by.ipHash, iso)
       : db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE created_at > ?").bind(iso);
   return (await stmt.first<{ n: number }>())?.n ?? 0;
+}
+
+export async function latestRoastForSite(siteId: string): Promise<Roast | null> {
+  const { db } = await bindings();
+  const row = await db
+    .prepare("SELECT * FROM roasts WHERE site_id = ? ORDER BY created_at DESC LIMIT 1")
+    .bind(siteId)
+    .first<RoastRow>();
+  return row ? toRoast(row) : null;
 }
 
 /** Score history for a tracked site, oldest first. */
