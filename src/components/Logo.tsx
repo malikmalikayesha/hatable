@@ -34,7 +34,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
     <header className="no-print relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
       <Logo />
       <nav className="flex items-center gap-5 font-mono text-xs tracking-wider text-muted uppercase">
-        {children}
+        {children && <span className="hidden items-center gap-5 sm:flex">{children}</span>}
         <AccountLink />
       </nav>
     </header>

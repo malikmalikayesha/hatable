@@ -99,12 +99,16 @@ export default async function RoastPage({ params }: PageProps<"/r/[id]">) {
         {/* Burns */}
         <section className="mt-20">
           <h2 className="font-display text-5xl uppercase">The burns</h2>
-          <ol className="mt-8 grid gap-5 lg:grid-cols-3">
+          <ol className="mt-8 border-2 border-paper bg-paper text-ink">
             {result.burns.map((b, i) => (
-              <li key={i} className="rise border-2 border-paper bg-paper p-6 text-ink" style={{ animationDelay: `${i * 90}ms` }}>
-                <p className="font-display text-5xl text-hate-deep">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-3 text-xl leading-tight font-bold">{b.title}</h3>
-                <p className="mt-3 leading-relaxed text-ink/80">{b.burn}</p>
+              <li
+                key={i}
+                className="rise grid gap-x-8 gap-y-2 border-b border-ink/15 p-6 last:border-b-0 sm:grid-cols-[4rem_16rem_1fr] sm:p-8"
+                style={{ animationDelay: `${i * 90}ms` }}
+              >
+                <span className="font-display text-5xl leading-none text-hate-deep">{i + 1}</span>
+                <h3 className="text-2xl leading-tight font-bold">{b.title}</h3>
+                <p className="text-lg leading-relaxed text-ink/80">{b.burn}</p>
               </li>
             ))}
           </ol>
@@ -152,12 +156,14 @@ export default async function RoastPage({ params }: PageProps<"/r/[id]">) {
               {result.issues.map((issue, i) => (
                 <li key={i} className="flex items-center gap-3 border-b border-line pb-2">
                   <span aria-hidden="true">🔒</span>
-                  <span className="w-28 shrink-0 font-mono text-[11px] tracking-widest text-muted uppercase">
+                  <span className="w-24 shrink-0 font-mono text-[11px] tracking-widest text-muted uppercase sm:w-28">
                     {AREA_LABELS[issue.area]}
                   </span>
-                  <span className="blur-[5px] select-none" aria-hidden="true">
-                    {"█".repeat(Math.max(8, Math.min(28, issue.title.length)))}
-                  </span>
+                  <span
+                    className="h-3 min-w-0 flex-1 bg-paper/60 blur-[4px]"
+                    style={{ maxWidth: `${Math.max(30, Math.min(100, issue.title.length * 2.6))}%` }}
+                    aria-hidden="true"
+                  />
                 </li>
               ))}
             </ul>
@@ -225,9 +231,6 @@ function Screenshot({ roastId, hasShot, host }: { roastId: string; hasShot: bool
           No screenshot this time. We roasted the words instead.
         </div>
       )}
-      <figcaption className="stamp absolute right-4 bottom-4 bg-ink/40 px-3 py-1 font-display text-2xl tracking-widest text-hate uppercase backdrop-blur-[1px]">
-        Rejected
-      </figcaption>
     </figure>
   );
 }
