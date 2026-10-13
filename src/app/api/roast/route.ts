@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/auth";
 import { createRoast } from "@/lib/roasting";
 import { UserFacingError } from "@/lib/url";
 
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { id, cached } = await createRoast(url, req.headers);
+    const { id, cached } = await createRoast(url, req.headers, { user: await currentUser() });
     return Response.json({ id, cached });
   } catch (err) {
     if (err instanceof UserFacingError) return Response.json({ error: err.message }, { status: err.status });

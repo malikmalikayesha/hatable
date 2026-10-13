@@ -16,31 +16,57 @@ import {
   putScreenshot,
   type Roast,
 } from "./store";
+import { markSiteRoasted } from "./sites";
 import { UserFacingError, cacheKeyFor, normalizeUrl } from "./url";
+import { isPro, type User } from "./users";
 
 const DAY = 24 * 60 * 60 * 1000;
 
 export const shotKey = (roastId: string) => `roasts/${roastId}/desktop.jpg`;
 
-/** The free roast: cache check -> rate limits -> capture -> Haiku -> save. */
-export async function createRoast(rawUrl: string, headers: Headers): Promise<{ id: string; cached: boolean }> {
+export type RoastOptions = {
+  /** Logged-in user, if any. Pro users get a per-account fair-use cap instead of the per-IP one. */
+  user?: User | null;
+  /** Tracked site this roast belongs to (score history). */
+  siteId?: string | null;
+  /** Skip the URL cache (Pro re-roasts). */
+  fresh?: boolean;
+  /** Scheduled re-roasts skip per-visitor limits but still respect the global breaker. */
+  scheduled?: boolean;
+};
+
+/** The roast: cache check -> rate limits -> capture -> Haiku -> save. */
+export async function createRoast(
+  rawUrl: string,
+  headers: Headers,
+  opts: RoastOptions = {},
+): Promise<{ id: string; cached: boolean }> {
   const url = normalizeUrl(rawUrl);
   const urlKey = cacheKeyFor(url);
+  const pro = isPro(opts.user ?? null);
 
-  const cached = await findCachedRoast(urlKey, new Date(Date.now() - config.limits.cacheHours * 60 * 60 * 1000));
-  if (cached) return { id: cached.id, cached: true };
+  if (!opts.fresh || !pro) {
+    const cached = await findCachedRoast(urlKey, new Date(Date.now() - config.limits.cacheHours * 60 * 60 * 1000));
+    if (cached && !opts.siteId) return { id: cached.id, cached: true };
+  }
 
   const ipHash = await sha256Hex(`${config.ipHashSalt}:${clientIp(headers)}`);
   const since = new Date(Date.now() - DAY);
-  const [mine, everyone] = await Promise.all([countRoastsSince(since, ipHash), countRoastsSince(since)]);
-  if (mine >= config.limits.roastsPerIpPerDay) {
-    throw new UserFacingError(
-      `That's your ${config.limits.roastsPerIpPerDay} free roasts for today. Your ego needs time to heal anyway. Come back tomorrow.`,
-      429,
-    );
-  }
+  const everyone = await countRoastsSince(since);
   if (everyone >= config.limits.roastsPerDay) {
     throw new UserFacingError("We've roasted so many apps today that the oven needs a break. Try again later.", 503);
+  }
+  if (!opts.scheduled) {
+    if (pro) {
+      if ((await countRoastsSince(since, { userId: opts.user!.id })) >= config.pro.roastsPerDay) {
+        throw new UserFacingError(`You've hit today's fair-use cap of ${config.pro.roastsPerDay} roasts. Impressive. Tomorrow.`, 429);
+      }
+    } else if ((await countRoastsSince(since, { ipHash })) >= config.limits.roastsPerIpPerDay) {
+      throw new UserFacingError(
+        `That's your ${config.limits.roastsPerIpPerDay} free roasts for today. Go Pro for unlimited, or come back tomorrow.`,
+        429,
+      );
+    }
   }
 
   const snapshot = await capturePage(url);
@@ -66,8 +92,11 @@ export async function createRoast(rawUrl: string, headers: Headers): Promise<{ i
     fingerprints,
     result,
     snapshot: stored,
+    userId: opts.user?.id ?? null,
+    siteId: opts.siteId ?? null,
   };
   await insertRoast(roast, ipHash);
+  if (opts.siteId) await markSiteRoasted(opts.siteId, roast.createdAt);
   return { id, cached: false };
 }
 

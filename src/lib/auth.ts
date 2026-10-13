@@ -100,6 +100,12 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
+export async function requirePro(): Promise<User> {
+  const user = await requireUser();
+  if (user.plan !== "pro") throw new UserFacingError("That's a Pro feature. Upgrade to unlock it.", 402);
+  return user;
+}
+
 /** Only same-site relative paths, so a login link can't redirect somewhere hostile. */
 export function safeNext(next: string | null | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";

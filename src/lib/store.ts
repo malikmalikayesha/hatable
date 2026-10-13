@@ -23,6 +23,8 @@ export type Roast = {
   fingerprints: Fingerprints;
   result: RoastResult;
   snapshot: StoredSnapshot;
+  userId: string | null;
+  siteId: string | null;
 };
 
 export type ReportStatus = "pending_payment" | "paid" | "generating" | "ready" | "failed";
@@ -52,6 +54,8 @@ type RoastRow = {
   fingerprints: string;
   result: string;
   snapshot: string;
+  user_id: string | null;
+  site_id: string | null;
 };
 
 const toRoast = (r: RoastRow): Roast => ({
@@ -65,6 +69,8 @@ const toRoast = (r: RoastRow): Roast => ({
   fingerprints: JSON.parse(r.fingerprints),
   result: JSON.parse(r.result),
   snapshot: JSON.parse(r.snapshot),
+  userId: r.user_id,
+  siteId: r.site_id,
 });
 
 export async function getRoast(id: string): Promise<Roast | null> {
@@ -86,8 +92,8 @@ export async function insertRoast(roast: Roast, ipHash: string): Promise<void> {
   const { db } = await bindings();
   await db
     .prepare(
-      `INSERT INTO roasts (id, url, url_key, ip_hash, created_at, title, engine, has_shot, fingerprints, result, snapshot)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO roasts (id, url, url_key, ip_hash, created_at, title, engine, has_shot, fingerprints, result, snapshot, user_id, site_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       roast.id,
@@ -101,16 +107,31 @@ export async function insertRoast(roast: Roast, ipHash: string): Promise<void> {
       JSON.stringify(roast.fingerprints),
       JSON.stringify(roast.result),
       JSON.stringify(roast.snapshot),
+      roast.userId,
+      roast.siteId,
     )
     .run();
 }
 
-export async function countRoastsSince(since: Date, ipHash?: string): Promise<number> {
+export async function countRoastsSince(since: Date, by: { ipHash?: string; userId?: string } = {}): Promise<number> {
   const { db } = await bindings();
-  const stmt = ipHash
-    ? db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE ip_hash = ? AND created_at > ?").bind(ipHash, since.toISOString())
-    : db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE created_at > ?").bind(since.toISOString());
+  const iso = since.toISOString();
+  const stmt = by.userId
+    ? db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE user_id = ? AND created_at > ?").bind(by.userId, iso)
+    : by.ipHash
+      ? db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE ip_hash = ? AND created_at > ?").bind(by.ipHash, iso)
+      : db.prepare("SELECT COUNT(*) AS n FROM roasts WHERE created_at > ?").bind(iso);
   return (await stmt.first<{ n: number }>())?.n ?? 0;
+}
+
+/** Score history for a tracked site, oldest first. */
+export async function roastsForSite(siteId: string, limit = 52): Promise<Roast[]> {
+  const { db } = await bindings();
+  const { results } = await db
+    .prepare("SELECT * FROM (SELECT * FROM roasts WHERE site_id = ? ORDER BY created_at DESC LIMIT ?) ORDER BY created_at ASC")
+    .bind(siteId, limit)
+    .all<RoastRow>();
+  return results.map(toRoast);
 }
 
 /* ------------------------------- screenshots ------------------------------- */
