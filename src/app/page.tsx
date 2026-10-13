@@ -1,37 +1,13 @@
-import { BrokenHeart, SiteFooter, SiteHeader } from "@/components/Logo";
+import { SiteFooter, SiteHeader } from "@/components/Logo";
+import { RedPen } from "@/components/RedPen";
 import { RoastForm } from "@/components/RoastForm";
 import { Ticker } from "@/components/Ticker";
-
-const TELLS = [
-  ["The purple gradient", "The official flag of “I typed one prompt.”"],
-  ["“Revolutionize your workflow”", "Revolutionize what, exactly? For whom? Why?"],
-  ["Three emoji feature cards", "⚡ Fast. 🔒 Secure. ✨ Magic. We've met."],
-  ["Inter, everywhere", "A perfectly fine font. On every site. Ever."],
-  ["“Get Started” ×5", "Started what? Where does it go? Does it know?"],
-  ["A free subdomain", "yourstartup.lovable.app. Buy the domain. It's $12."],
-  ["Testimonials from “Sarah K.”", "Sarah has reviewed 40,000 startups this year."],
-  ["© 2024 in the footer", "Your footer is time-traveling. Your users aren't."],
-] as const;
-
-const STEPS = [
-  ["01", "Paste your URL", "Your landing page, your app, your shame. Anything public."],
-  [
-    "02",
-    "We judge",
-    "A real browser renders it. We screenshot it, read every word, and scan the code for vibe-coding fingerprints.",
-  ],
-  [
-    "03",
-    "You cry, then fix",
-    "Get a Hatability Score, a Vibe-Coded Score, three burns, and the receipts. The $9 report tells you exactly how to fix it.",
-  ],
-] as const;
 
 export default function Home() {
   return (
     <>
       <SiteHeader>
-        <a href="#how" className="hidden hover:text-paper sm:inline">
+        <a href="#how" className="hover:text-paper">
           How it works
         </a>
         <a href="#pricing" className="hover:text-paper">
@@ -43,22 +19,19 @@ export default function Home() {
         {/* Hero */}
         <section id="top" className="relative mx-auto grid max-w-6xl gap-12 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-16">
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 border border-line px-3 py-1 font-mono text-xs tracking-widest text-muted uppercase">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-hate" /> The roast engine for AI-built apps
-            </p>
             <h1 className="font-display text-[clamp(4rem,13vw,9.5rem)] leading-[0.86] tracking-tight uppercase">
               <span className="strike text-paper/90">Lovable?</span>
               <br />
               <span className="text-hate">Hatable.</span>
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-paper/80">
-              Paste your vibe-coded app. We screenshot it, read every word, sniff out the template, and tell you
-              exactly why people bounce. <span className="bg-acid px-1 font-semibold text-ink [box-decoration-break:clone]">Brutally. Specifically. Free.</span>
+              Built it with Lovable, Bolt, v0 or Cursor? Paste the link. We open it in a real browser, read every
+              word, check the code for what the builder left behind, and tell you why people leave. It stings.
             </p>
             <div className="mt-9 max-w-2xl">
               <RoastForm autoFocus />
               <p className="mt-4 font-mono text-xs tracking-wide text-muted">
-                Free · No signup · 3 roasts a day · Your feelings are not stored
+                Free, no sign-up. Three roasts a day.
               </p>
             </div>
           </div>
@@ -68,43 +41,18 @@ export default function Home() {
 
         <Ticker />
 
-        {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-24 sm:px-6">
-          <h2 className="font-display text-5xl uppercase sm:text-6xl">How it works</h2>
-          <div className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-3">
-            {STEPS.map(([n, title, body]) => (
-              <div key={n} className="bg-ink p-7">
-                <p className="font-display text-6xl text-hate">{n}</p>
-                <h3 className="mt-4 font-display text-2xl tracking-wide uppercase">{title}</h3>
-                <p className="mt-3 leading-relaxed text-paper/70">{body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* The tells */}
-        <section className="border-y border-line bg-paper text-ink">
-          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-            <p className="font-mono text-xs tracking-widest text-hate-deep uppercase">Field guide</p>
-            <h2 className="mt-3 max-w-3xl font-display text-5xl leading-[0.95] uppercase sm:text-6xl">
-              We know what a vibe-coded app looks like.
+        {/* How it works: show, don't tell */}
+        <section id="how" className="scroll-mt-4 border-b border-line bg-paper text-ink">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+            <h2 className="max-w-3xl font-display text-5xl leading-[0.95] uppercase sm:text-6xl">
+              This is how we read your homepage.
             </h2>
-            <p className="mt-5 max-w-2xl text-lg text-ink/70">
-              Our scanner reads your HTML for the tells: builder fingerprints, gradient classes, buzzword density,
-              default fonts. Then the AI looks at what a human would see.
+            <p className="mt-4 max-w-2xl text-lg text-ink/70">
+              A made-up startup, built the way most AI-built apps are. Every red circle is something we’d roast.
             </p>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {TELLS.map(([tell, quip], i) => (
-                <li
-                  key={tell}
-                  className="group border-2 border-ink bg-paper p-5 transition-transform hover:-translate-y-1 hover:shadow-[5px_5px_0_var(--ink)]"
-                >
-                  <p className="font-mono text-xs text-ink/50">TELL #{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-2 text-lg leading-snug font-bold">{tell}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink/70">{quip}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-12">
+              <RedPen />
+            </div>
           </div>
         </section>
 
@@ -156,24 +104,22 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ-ish */}
         <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-          <div className="grid gap-px border border-line bg-line md:grid-cols-3">
+          <dl className="border-t border-line">
             {[
               ["Is this mean?", "Yes. But every burn points at something real on your page, and the fix is one click away."],
-              ["What do you keep?", "The screenshot and the roast, so your share link works. No account, no tracking pixels."],
-              ["Will you roast Lovable?", "We roast anything public. Paste it and find out."],
+              ["What do you keep?", "The screenshot and the roast, so your share link works. No account needed, no tracking pixels."],
+              ["Will you roast the builders’ own sites?", "We roast anything public. Paste it and find out."],
             ].map(([q, a]) => (
-              <div key={q} className="bg-ink p-7">
-                <h3 className="font-display text-2xl tracking-wide uppercase">{q}</h3>
-                <p className="mt-3 leading-relaxed text-paper/70">{a}</p>
+              <div key={q} className="grid gap-2 border-b border-line py-6 md:grid-cols-[18rem_1fr] md:gap-8">
+                <dt className="font-display text-2xl tracking-wide uppercase">{q}</dt>
+                <dd className="text-lg leading-relaxed text-paper/75">{a}</dd>
               </div>
             ))}
-          </div>
-          <div className="mt-16 flex flex-col items-center text-center">
-            <BrokenHeart className="h-14 w-14" />
-            <p className="mt-6 font-display text-4xl uppercase sm:text-5xl">Go on. Get roasted.</p>
-            <div className="mt-8 w-full max-w-2xl">
+          </dl>
+          <div className="mt-20 max-w-2xl">
+            <p className="font-display text-5xl leading-none uppercase sm:text-6xl">Go on. Paste it.</p>
+            <div className="mt-8">
               <RoastForm size="md" />
             </div>
           </div>
