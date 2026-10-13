@@ -4,6 +4,8 @@
 
 # Claude (Haiku for free roasts, Opus for paid reports). Unset = mock mode in dev.
 ANTHROPIC_API_KEY=
+# Only needed if the key isn't scoped to a workspace (Console → Settings → Workspaces → the ID).
+ANTHROPIC_WORKSPACE_ID=
 
 # Stripe. Unset = the $9 button unlocks for free in development.
 STRIPE_SECRET_KEY=

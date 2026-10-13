@@ -10,7 +10,13 @@ import { ReportSchema, RoastSchema, tidyReport, tidyRoast, type ReportResult, ty
 import { mockReport, mockRoast } from "./mock";
 
 let client: Anthropic | null = null;
-const anthropic = () => (client ??= new Anthropic());
+// Keys that aren't scoped to a workspace must name one on every request.
+const anthropic = () =>
+  (client ??= new Anthropic(
+    process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {},
+  ));
 
 function image(buffer: Buffer): Anthropic.ImageBlockParam {
   return { type: "image", source: { type: "base64", media_type: "image/jpeg", data: buffer.toString("base64") } };
