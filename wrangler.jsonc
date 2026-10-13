@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hatable",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  // global_fetch_strictly_public: fetch() can only reach the public internet (SSRF guard).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hatable",
+      // Replace with the id printed by `npx wrangler d1 create hatable`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SHOTS",
+      "bucket_name": "hatable-screenshots"
+    }
+  ],
+  // Cloudflare Browser Run: renders the site and takes the screenshots.
+  "browser": {
+    "binding": "BROWSER"
+  },
+
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://hatable.app",
+    "ROAST_MODEL": "claude-haiku-5-5",
+    "REPORT_MODEL": "claude-opus-5-5",
+    "FREE_ROASTS_PER_IP_PER_DAY": "3",
+    "FREE_ROASTS_PER_DAY": "2000",
+    "REPORT_PRICE_CENTS": "900"
+  }
+  // Secrets (set with `npx wrangler secret put NAME`):
+  //   ANTHROPIC_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, IP_HASH_SALT
+}
