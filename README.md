@@ -4,7 +4,13 @@
 
 Paste a URL. Hatable renders it in a real browser, screenshots it, reads every word, scans the HTML for
 vibe-coding fingerprints (builder subdomains, leftover builder scripts, purple gradient classes,
-buzzword soup), and roasts it. The free roast runs on Claude Haiku; the $9 Full Report runs on Claude Opus.
+buzzword soup), and roasts it.
+
+| Tier | Price | Model |
+|---|---|---|
+| Roast | free (3/day) | Claude Haiku 5.5 |
+| Full Report | $9 one-time | Claude Opus 5.5 |
+| Pro | $19/mo | Unlimited roasts, score history, weekly re-roasts, competitor compare, 10 agent walkthroughs (Claude Sonnet 5.5) |
 
 ## Stack
 
@@ -15,7 +21,10 @@ buzzword soup), and roasts it. The free roast runs on Claude Haiku; the $9 Full 
 | Database | Cloudflare D1 (`migrations/`) |
 | Screenshots | Cloudflare Browser Run (binding `BROWSER`), stored in R2 (`SHOTS`) |
 | AI | Claude Haiku 5.5 (free roast), Claude Opus 5.5 (paid report), structured outputs |
-| Payments | Stripe Checkout + webhook |
+| Payments | Stripe Checkout (one-time + subscription), billing portal, webhook |
+| Login | Magic links via Resend, sessions in D1 |
+| Agent | Claude Sonnet 5.5 driving Browser Run through Playwright, with code-level guardrails |
+| Cron | Hourly trigger (worker.ts) re-roasts tracked sites weekly |
 
 Pinned to Next.js 16.3.8: OpenNext 1.20.11 doesn't inline 16.4's new `preview-props.json` manifest yet.
 
@@ -42,11 +51,14 @@ npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put STRIPE_SECRET_KEY
 npx wrangler secret put STRIPE_WEBHOOK_SECRET
 npx wrangler secret put IP_HASH_SALT
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put CRON_SECRET
 npm run deploy
 ```
 
 Needs the Workers Paid plan ($5/mo): Next.js needs more than the free plan's 10 ms CPU per request.
-Point a Stripe webhook at `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`.
+Point a Stripe webhook at `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`,
+`checkout.session.async_payment_succeeded`, and `customer.subscription.created/updated/deleted`.
 
 ## How it works
 
@@ -54,7 +66,13 @@ Point a Stripe webhook at `https://<your-domain>/api/stripe/webhook` for `checko
 - `src/lib/fingerprints.ts`: deterministic vibe-code tells, shown as receipts and fed to the model
 - `src/lib/ai/`: prompts, zod schemas, Claude calls, mock mode
 - `src/lib/roasting.ts`: cache by URL, rate limits (per IP + global circuit breaker), roast + report pipelines
-- Reports generate inside a held-open request with heartbeats (Workers can't run long jobs after responding)
+- Reports and walkthroughs run inside a held-open request with heartbeats (Workers can't run long jobs after responding)
+- `src/lib/agent/`: the walkthrough agent. It acts on numbered elements, not pixels. Guardrails live in code, not just the prompt:
+  read-only mode on unverified sites (no typing, no form submits), never payment fields or irreversible buttons,
+  stays on-site, closes popups, stops at CAPTCHAs, blocks private-network requests
+- `worker.ts` is the Worker entry: it wraps OpenNext, adds the cron handler, and hands `@cloudflare/playwright`
+  to the app (it needs `cloudflare:workers`, which only Wrangler's bundler resolves)
+- Re-roasts of tracked sites skip near-identical pages and anchor to the previous score, so history isn't noise
 
 ## Cost guardrails
 

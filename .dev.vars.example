@@ -11,6 +11,13 @@ ANTHROPIC_WORKSPACE_ID=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 
+# Login emails (magic links) via Resend. Unset in dev = the link is shown on screen and in the server log.
+RESEND_API_KEY=
+EMAIL_FROM=Hatable <roast@yourdomain.com>
+
+# Shared secret the cron trigger uses to call /api/cron/reroast. Any long random string.
+CRON_SECRET=
+
 # Salt for hashing visitor IPs (rate limiting). Any random string.
 IP_HASH_SALT=
 
@@ -20,6 +27,11 @@ CLOUDFLARE_ACCOUNT_ID=
 CLOUDFLARE_BROWSER_TOKEN=
 
 # Optional overrides
+# PRO_PRICE_CENTS=1900
+# PRO_WALKTHROUGHS_PER_MONTH=10
+# AGENT_MODEL=claude-sonnet-5-5
+# AGENT_EFFORT=medium
+# AGENT_MAX_STEPS=25
 # AI_MODE=mock
 # ROAST_EFFORT=medium
 # REPORT_EFFORT=high
