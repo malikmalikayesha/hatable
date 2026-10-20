@@ -26,6 +26,9 @@ export type PageSnapshot = {
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 HatableRoaster/1.0";
+// Without a real-looking UA, sites with bot protection 403 the headless mobile context.
+const MOBILE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 HatableRoaster/1.0";
 const MAX_HTML_BYTES = 3_000_000;
 const MAX_TEXT_CHARS = 14_000;
 const DESKTOP = { width: 1440, height: 900 };
@@ -117,6 +120,7 @@ async function captureWithBrowserRun(call: BrowserRunCall, url: URL, opts: { mob
     opts.mobile
       ? call("screenshot", {
           ...browserRunBase,
+          userAgent: MOBILE_UA,
           url: url.toString(),
           viewport: { ...MOBILE, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
           screenshotOptions: { type: "jpeg", quality: 78, fullPage: false },
@@ -204,6 +208,7 @@ async function captureWithChrome(url: URL, opts: { mobile?: boolean }): Promise<
         deviceScaleFactor: 2,
         isMobile: true,
         hasTouch: true,
+        userAgent: MOBILE_UA,
       })
         .then((r) => r.shot)
         .catch(logNull);
